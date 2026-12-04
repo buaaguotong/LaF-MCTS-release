@@ -1,31 +1,61 @@
-# LaF-MCTS Final Generated Solver
+# LaF-MCTS: Final Generated Solver & Supplementary Material
 
-This folder provides the **final executable decomposition-enhanced HGS solver selected by LaF-MCTS**. It is intended to accompany the paper as a reproducibility artifact. The released solver does **not** invoke an LLM or MCTS at deployment time: the three learned components are fixed and directly assembled into the HGS solver.
+Official repository accompanying the IEEE TEVC paper:
 
-## What is included
+> **LLM-assisted Automated Design of Decomposition-Enhanced Hybrid Genetic Search for Large-scale CVRP**  
+> T. Guo, C. Chen, Y. Wu, and Y.-S. Ong  
+> *IEEE Transactions on Evolutionary Computation*, 2026  
+> DOI: [10.1109/TEVC.2026.3759381](https://doi.org/10.1109/TEVC.2026.3759381)
 
-- `final_solver/generated/main_configuration.py` — final Tier-1 HGS/global configuration (`MC_0.py`).
-- `final_solver/generated/decomposition_strategy.py` — final Tier-2 decomposition strategy (`DE_0.py`).
-- `final_solver/generated/subsolver_configuration.py` — final Tier-3 recursive sub-solver configuration (`SC_0.py`).
-- `final_solver/core/dehgs.py` — decomposition-enhanced HGS implementation extracted from the authors' experimental code.
-- `final_solver/core/decomposition.py` — minimal adapter required by the learned decomposition strategy.
-- `run_final_solver.py` — command-line entry point that assembles and runs all three generated components as one solver.
+This repository provides:
 
-The generated component logic and parameter values are preserved from the selected final LaF-MCTS solver. The only integration-level change in `core/dehgs.py` is that the solver now respects the runtime passed by the command line instead of the source-code debugging constant.
+1. **Supplementary Material** for the paper.
+2. **The final executable decomposition-enhanced HGS (DE-HGS) solver** selected by **LaF-MCTS** as a reproducibility artifact.
+
+---
+
+## Supplementary Material
+
+The full supplementary material for this paper is hosted directly in this repository for convenient access (as it is currently not displayed on IEEE Xplore):
+
+- 📄 **[Supplementary Material (PDF)](./supplementary_material.pdf)**
+
+---
+
+## LaF-MCTS Final Generated Solver
+
+This repository releases the **final executable decomposition-enhanced HGS solver selected by LaF-MCTS**. The released solver does **not** invoke an LLM or MCTS at deployment time: the three learned components are fixed and directly assembled into the HGS solver.
+
+### Repository Contents
+
+- `final_solver/generated/main_configuration.py` — Final Tier-1 HGS/global configuration (`MC_0.py`).
+- `final_solver/generated/decomposition_strategy.py` — Final Tier-2 decomposition strategy (`DE_0.py`).
+- `final_solver/generated/subsolver_configuration.py` — Final Tier-3 recursive sub-solver configuration (`SC_0.py`).
+- `final_solver/core/dehgs.py` — Decomposition-enhanced HGS implementation extracted from the experimental codebase.
+- `final_solver/core/decomposition.py` — Minimal adapter required by the learned decomposition strategy.
+- `run_final_solver.py` — Command-line entry point that assembles and runs all three generated components as one solver.
+
+The generated component logic and parameter values are preserved exactly from the selected final LaF-MCTS solver. The only integration-level adjustment in `final_solver/core/dehgs.py` is that the solver now respects the runtime budget passed via the command line instead of a fixed debugging constant.
+
+---
 
 ## Installation
 
-Create a Python environment and install:
+Create a Python environment and install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-The implementation uses the genetic-algorithm PyVRP API used by the original experimental code. `requirements.txt` therefore constrains PyVRP to a pre-0.13 release because PyVRP 0.13 removed the genetic-algorithm internals used here. For the archival GitHub release, it is still best to replace this range with the **exact PyVRP version from the authors' experiment environment** (e.g., from `pip freeze`).
+> **Note on PyVRP version:** This implementation relies on the genetic-algorithm PyVRP API used in the original experiments. `requirements.txt` constrains PyVRP to a pre-`0.13` release because PyVRP `0.13` removed the genetic-algorithm internals used here.
 
-## Run on a CVRPLIB instance
+---
 
-If a `.sol` file is available, it is used to determine the number of vehicles and optionally the BKS:
+## Usage
+
+### 1. Run on a CVRPLIB Instance
+
+If a `.sol` file is available, it is used to determine the number of vehicles and optionally the Best Known Solution (BKS):
 
 ```bash
 python run_final_solver.py \
@@ -35,7 +65,7 @@ python run_final_solver.py \
   --output X-n101-k25_result.json
 ```
 
-If no solution file is supplied, specify the vehicle count explicitly:
+If no `.sol` file is supplied, specify the vehicle count explicitly:
 
 ```bash
 python run_final_solver.py \
@@ -44,30 +74,30 @@ python run_final_solver.py \
   --runtime 1202.4
 ```
 
-When `--runtime` is omitted, the default is `N * 2.4` seconds, where `N` is the number of customers, matching the evaluation budget described in the manuscript.
+When `--runtime` is omitted, the default budget is `N * 2.4` seconds (where `N` is the number of customers), matching the evaluation protocol in the paper.
 
-## Exact experimental distance matrices
+### 2. Exact Experimental Distance Matrices (Recommended for Strict Reproduction)
 
-For strict reproduction, the recommended interface is an NPZ file containing the exact arrays used by the experiment:
+To avoid any ambiguity from benchmark parsing or distance rounding, you can pass an `.npz` file containing the exact arrays used in the experiments:
 
 - `coordinates`
 - `dist_matrix`
 - `demands`
 - `capacity`
-- optional `num_vehicles`
-- optional `opt_cost`
+- `num_vehicles` *(optional)*
+- `opt_cost` *(optional)*
 
-Run it as:
+Run with:
 
 ```bash
 python run_final_solver.py --instance-npz instance.npz
 ```
 
-This avoids any ambiguity from benchmark parsing or distance rounding. The lightweight `.vrp` loader supports standard coordinate-based `EUC_2D` instances.
+*(Note: The lightweight `.vrp` loader supports standard coordinate-based `EUC_2D` instances.)*
 
-## Dry run
+### 3. Dry Run
 
-To verify that the input and final learned components are loaded correctly without importing PyVRP:
+To verify that the input instance and all three learned components load properly without importing PyVRP:
 
 ```bash
 python run_final_solver.py \
@@ -76,4 +106,18 @@ python run_final_solver.py \
   --dry-run
 ```
 
-# We also add the supplementary materials in this website -- although we submit the supplementary material in the final files, the editorial assistant does not put it on the IEEE website.
+---
+
+## Citation
+
+If you find this work or code useful in your research, please consider citing our paper:
+
+```bibtex
+@article{guo2026lafmcts,
+  author={Guo, T. and Chen, C. and Wu, Y. and Ong, Y.-S.},
+  journal={IEEE Transactions on Evolutionary Computation}, 
+  title={LLM-assisted Automated Design of Decomposition-Enhanced Hybrid Genetic Search for Large-scale CVRP}, 
+  year={2026},
+  doi={10.1109/TEVC.2026.3759381}
+}
+```
