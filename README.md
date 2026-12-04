@@ -18,7 +18,7 @@ This repository provides:
 
 The full supplementary material for this paper is hosted directly in this repository for convenient access (as it is currently not displayed on IEEE Xplore):
 
-- 📄 **[Supplementary Material (PDF)](./supplementary material.pdf)**
+- 📄 **[Supplementary Material (PDF)](./supplementary_material.pdf)**
 
 ---
 
